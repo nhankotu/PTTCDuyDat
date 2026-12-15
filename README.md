@@ -2,6 +2,8 @@
 
 Hệ thống Quản trị & Báo cáo Tài chính Phân tích Hợp đồng Huy động Vốn nội bộ (Finra & UPSC).
 
+**Khách hàng tự clone, build và chạy trên laptop:** xem [Hướng dẫn build và chạy](./HUONG_DAN_BUILD_VA_CHAY.md). Bộ script hỗ trợ Windows/macOS/Linux và xuất Docker image build sẵn để bàn giao.
+
 ---
 
 ## 🏗️ Kiến trúc & Công nghệ

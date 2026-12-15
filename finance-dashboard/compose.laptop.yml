@@ -1,0 +1,57 @@
+name: finra-laptop
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-finra_finance}
+      POSTGRES_USER: ${POSTGRES_USER:-finra_admin}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env.laptop}
+    volumes:
+      - laptop_pgdata:/var/lib/postgresql/data
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  backend:
+    image: finra-backend:laptop
+    build:
+      context: ./backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_URLS: http://+:8080
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__DefaultConnection: Host=db;Port=5432;Database=${POSTGRES_DB:-finra_finance};Username=${POSTGRES_USER:-finra_admin};Password=${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env.laptop}
+      Jwt__Secret: ${JWT_SECRET:?Set JWT_SECRET in .env.laptop}
+      Upload__MaxMb: ${MAX_UPLOAD_MB:-50}
+    ports:
+      - "127.0.0.1:${BACKEND_PORT:-8080}:8080"
+    volumes:
+      - laptop_uploads:/app/storage
+
+  frontend:
+    image: finra-frontend:laptop
+    build:
+      context: ./frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "127.0.0.1:${FRONTEND_PORT:-3000}:80"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1/ && wget -q -O /dev/null http://127.0.0.1/api/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+      start_period: 15s
+
+volumes:
+  laptop_pgdata:
+  laptop_uploads:

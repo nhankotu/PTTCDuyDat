@@ -1,4 +1,10 @@
-bin/
-obj/
-.vs/
-.vscode/
+**/bin
+**/obj
+**/storage
+tests
+.env
+.env.*
+*.log
+.git
+.vs
+.vscode

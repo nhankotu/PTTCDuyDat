@@ -1,16 +1,19 @@
 # Environment variables & secrets
 .env
+.env.laptop
 *.env.local
 
 # Dependencies
 node_modules/
 package-lock.json
+!finance-dashboard/frontend/package-lock.json
 
 # Build outputs & artifacts
 bin/
 obj/
 dist/
 build/
+artifacts/
 *.dll
 *.exe
 *.pdb
